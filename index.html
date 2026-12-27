@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSS — Jiu-Jitsu &amp; Judo Bracket Scout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    html, body, button, input, select, textarea {
+      font-family: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    body {
+      background-color: #0b1f3a;
+      color: #111111;
+    }
+    h1, h2 {
+      color: #000000 !important;
+    }
+    h3, .subheading {
+      color: #c81e1e !important;
+    }
+    .panel {
+      background: #ffffff;
+      border: 2px solid #163a6b;
+    }
+    .btn {
+      border: 1px solid #0b1f3a;
+      background: #ffffff;
+      color: #0b1f3a;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #e8eff8;
+    }
+    .btn-primary {
+      background: #0b1f3a;
+      color: #ffffff;
+      border: 1px solid #0b1f3a;
+    }
+    .btn-primary:hover {
+      background: #163a6b;
+    }
+    .tab-btn {
+      border: 1px solid #163a6b;
+      background: #dce6f4;
+      color: #0b1f3a;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0b1f3a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    th, td {
+      border: 1px solid #c5d3e6;
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #0b1f3a;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .row-selectable {
+      cursor: pointer;
+    }
+    .row-selectable:hover {
+      background: #eef3fa;
+    }
+    .row-selected {
+      background: #dce8f8 !important;
+      outline: 2px solid #0b1f3a;
+    }
+    .mono {
+      font-family: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #0b1f3a;
+      background: #e8eff8;
+      color: #0b1f3a;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.75rem;
+    }
+    .login-brand-box {
+      width: 100%;
+      max-width: 22rem;
+      margin: 0 auto;
+    }
+    .kanji-justified {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      color: #000000;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-sm">
+  <!-- Top Bar -->
+  <header class="bg-white border-b-4 border-[#163a6b] px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">OSS</h1>
+        <p class="text-xs subheading">Jiu-Jitsu &amp; Judo Bracket Scouting and Match Preparation</p>
+      </div>
+      <div id="header-account-bar" class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-neutral-500">Status: No JSON loaded</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-4">
+    <!-- Toast / Status Banner -->
+    <div id="status-banner" class="hidden panel px-3 py-2 text-xs bg-neutral-100 border-neutral-400 flex items-center justify-between gap-2">
+      <span id="status-banner-text"></span>
+      <button id="status-banner-close" type="button" class="underline text-neutral-600">Dismiss</button>
+    </div>
+
+    <!-- LOGIN / LINK SMOOTHCOMP ACCOUNT -->
+    <section id="link-section" class="space-y-4">
+      <!-- OSS Logo + Kanji + English subtitle above the login box -->
+      <div id="login-icon-placeholder" class="panel px-6 py-5 flex flex-col items-center justify-center">
+        <div class="login-brand-box">
+          <img src="assets/oss-logo.png" alt="OSS Logo" class="w-full h-auto block" />
+          <div class="kanji-justified" lang="ja" aria-label="柔道と柔術">
+            <span>柔</span><span>道</span><span>と</span><span>柔</span><span>術</span>
+          </div>
+          <div class="text-center text-sm subheading tracking-widest mt-1">Judo and Jiu-Jitsu</div>
+        </div>
+      </div>
+      <div class="panel p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-2">
+          <div>
+            <h2 class="font-bold text-base">Load Competition JSON</h2>
+            <p class="text-xs subheading">Upload a .json file or paste JSON data directly to populate your profile, events, bracket, and opponent scouting report.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="download-template-btn" type="button" class="btn text-xs">Download JSON Template</button>
+            <button id="load-sample-json-btn" type="button" class="btn text-xs">Fill JSON Template</button>
+          </div>
+        </div>
+
+        <!-- File Upload Dropzone -->
+        <div id="json-dropzone" class="border-2 border-dashed border-[#163a6b] bg-[#f4f7fc] p-5 text-center space-y-2 transition-colors">
+          <div class="text-sm font-bold text-[#0b1f3a]">Drop a .json file here or select from your device</div>
+          <p class="text-xs text-neutral-600">Supports profile, registeredEvents, upcomingEvents, and competitors (Jiu-Jitsu &amp; Judo).</p>
+          <div class="pt-1">
+            <label for="json-file-input" class="btn btn-primary inline-block text-xs">Choose JSON File</label>
+            <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <div id="json-file-name" class="text-xs mono text-neutral-600"></div>
+        </div>
+
+        <!-- Direct Paste / Edit JSON Area -->
+        <div id="json-import-box" class="border-t border-neutral-200 pt-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="json-import-input" class="text-xs font-semibold">Or Paste / Edit JSON Payload</label>
+            <button id="clear-json-input-btn" type="button" class="text-xs underline text-neutral-600">Clear</button>
+          </div>
+          <textarea id="json-import-input" rows="8" class="w-full border border-neutral-400 p-2.5 mono text-xs bg-white" placeholder='{"profile":{"name":"Athlete Name","academy":"Academy Name","primaryArt":"Jiu-Jitsu","belt":"Blue","ageDivision":"Adult","gender":"Male","weightClass":"-168 lbs (Middle)","wins":0,"losses":0},"registeredEvents":[],"upcomingEvents":[],"competitors":[]}'></textarea>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="apply-json-import-btn" type="button" class="btn btn-primary text-xs px-4 py-1.5">Load JSON Data</button>
+            <span id="json-import-error" class="text-xs text-[#c81e1e] font-semibold"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN WORKSPACE (Visible once account is linked) -->
+    <div id="app-workspace" class="hidden space-y-4">
+      <!-- Top section displaying OSS logo -->
+      <section id="main-icon-section" class="panel py-4 px-6 flex items-center justify-center" aria-label="OSS Logo">
+        <img src="assets/oss-logo.png" alt="OSS Logo" class="max-h-24 w-auto max-w-full block" />
+      </section>
+
+      <!-- Linked Athlete Profile Summary -->
+      <section class="panel p-3 space-y-1">
+        <div class="flex items-start justify-between gap-3">
+          <div id="linked-profile-name" class="font-bold text-sm"></div>
+          <button id="switch-account-btn" type="button" class="btn text-xs shrink-0">Load New JSON</button>
+        </div>
+        <div id="linked-profile-summary" class="text-xs text-neutral-700"></div>
+      </section>
+
+      <!-- SECTION 2: REGISTERED EVENTS OR UPCOMING EVENTS -->
+      <section class="panel p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base">Events</h2>
+          <div class="flex items-center gap-2">
+            <label for="event-art-filter" class="text-xs text-neutral-600">Martial Art Filter:</label>
+            <select id="event-art-filter" class="border border-neutral-400 px-2 py-1 text-xs bg-white">
+              <option value="All">All (Jiu-Jitsu &amp; Judo)</option>
+              <option value="Jiu-Jitsu">Jiu-Jitsu Only</option>
+              <option value="Judo">Judo Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex border-b border-neutral-300 gap-1">
+          <button id="tab-registered" type="button" class="tab-btn active">Registered Events (<span id="registered-count">0</span>)</button>
+          <button id="tab-upcoming" type="button" class="tab-btn">Check Upcoming Events (<span id="upcoming-count">0</span>)</button>
+        </div>
+
+        <div id="events-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- SECTION 3: BRACKET READER (CURRENT OR PROSPECTIVE) -->
+      <section id="bracket-section" class="panel p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-neutral-200 pb-2">
+          <div>
+            <h2 id="bracket-section-title" class="font-bold text-base">Bracket View</h2>
+            <p id="bracket-section-subtitle" class="text-xs subheading"></p>
+          </div>
+          <div id="bracket-format-badge" class="tag mono"></div>
+        </div>
+
+        <!-- Prospective Bracket Dimension Controls (Shown when viewing an Upcoming Event) -->
+        <div id="prospective-controls" class="hidden border border-neutral-300 bg-neutral-50 p-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-semibold">Prospective Bracket Placement — Adjust your registration dimensions:</p>
+            <button id="reset-dims-btn" type="button" class="text-xs underline text-neutral-700">Reset to Profile Defaults</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div>
+              <label for="dim-art" class="block text-xs font-medium mb-0.5">Martial Art</label>
+              <select id="dim-art" class="w-full border border-neutral-400 px-2 py-1 text-xs bg-white">
+                <option value="Jiu-Jitsu">Jiu-Jitsu</option>
+                <option value="Judo">Judo</option>
+              </select>
+            </div>
+            <div>
+              <label for="dim-ruleset" class="block text-xs font-medium mb-0.5">Format / Rules</label>
+              <select id="dim-ruleset" class="w-full border border-neutral-400 px-2 py-1 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label for="dim-belt" class="block text-xs font-medium mb-0.5">Belt / Skill</label>
+              <select id="dim-belt" class="w-full border border-neutral-400 px-2 py-1 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label for="dim-age" class="block text-xs font-medium mb-0.5">Age Division</label>
+              <select id="dim-age" class="w-full border border-neutral-400 px-2 py-1 text-xs bg-white">
+                <option value="Juvenile">Juvenile (16-17)</option>
+                <option value="Adult">Adult (18-29)</option>
+                <option value="Master 1">Master 1 (30-35)</option>
+                <option value="Master 2">Master 2 (36-40)</option>
+              </select>
+            </div>
+            <div>
+              <label for="dim-gender" class="block text-xs font-medium mb-0.5">Gender</label>
+              <select id="dim-gender" class="w-full border border-neutral-400 px-2 py-1 text-xs bg-white">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div>
+              <label for="dim-weight" class="block text-xs font-medium mb-0.5">Weight Class</label>
+              <select id="dim-weight" class="w-full border border-neutral-400 px-2 py-1 text-xs bg-white"></select>
+            </div>
+          </div>
+          <div id="prospective-merge-note" class="hidden text-xs border border-amber-400 bg-amber-50 px-2.5 py-1.5 text-amber-900"></div>
+        </div>
+
+        <!-- Simple Bracket Matchup Preview -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-neutral-700">Projected / Official Matchups</h3>
+            <span id="bracket-division-label" class="text-xs mono text-neutral-600"></span>
+          </div>
+          <div id="bracket-matchups" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Full Bracket Competitor Roster -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-neutral-700">All Competitors in Bracket (<span id="competitor-count">0</span>)</h3>
+            <span class="text-xs text-neutral-500">Click any opponent row to inspect history, footage, and study links.</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Seed</th>
+                  <th>Athlete</th>
+                  <th>Academy / Dojo</th>
+                  <th>Account</th>
+                  <th>W - L</th>
+                  <th>W/L Ratio</th>
+                  <th>Win %</th>
+                  <th>Martial Art Tag</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bracket-roster-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: COMPREHENSIVE COMPETITION BREAKDOWN -->
+      <section id="breakdown-section" class="panel p-4 space-y-4">
+        <div class="border-b border-neutral-200 pb-2">
+          <h2 class="font-bold text-base">Competition Breakdown</h2>
+          <p class="text-xs subheading">Aggregate bracket telemetry and critical opponent categories. Select any person below to open their full scouting report.</p>
+        </div>
+
+        <!-- Aggregate Metrics -->
+        <div id="bracket-summary-metrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
+
+        <!-- 3 Required Opponent Lists -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Most Wins -->
+          <div class="border border-neutral-300 p-3 space-y-2">
+            <div class="border-b border-neutral-200 pb-1.5">
+              <h3 class="font-bold text-xs uppercase tracking-wide">Most Wins</h3>
+              <p class="text-xs text-neutral-500">Opponents ranked by total recorded victories</p>
+            </div>
+            <div id="list-most-wins" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Highest Win-to-Loss Ratio -->
+          <div class="border border-neutral-300 p-3 space-y-2">
+            <div class="border-b border-neutral-200 pb-1.5">
+              <h3 class="font-bold text-xs uppercase tracking-wide">Highest Win-to-Loss Ratio</h3>
+              <p class="text-xs text-neutral-500">Opponents ranked by W/L efficiency</p>
+            </div>
+            <div id="list-highest-ratio" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Most Losses -->
+          <div class="border border-neutral-300 p-3 space-y-2">
+            <div class="border-b border-neutral-200 pb-1.5">
+              <h3 class="font-bold text-xs uppercase tracking-wide">Most Losses</h3>
+              <p class="text-xs text-neutral-500">Opponents ranked by total recorded defeats</p>
+            </div>
+            <div id="list-most-losses" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: SELECTED OPPONENT INSPECTOR -->
+      <section id="inspector-section" class="panel p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-neutral-200 pb-2">
+          <div>
+            <h2 class="font-bold text-base">Selected Opponent Inspector</h2>
+            <p id="inspector-subtitle" class="text-xs subheading">Select an opponent from any breakdown list or the bracket roster above.</p>
+          </div>
+          <div id="inspector-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="inspector-empty" class="py-6 text-center text-xs text-neutral-500 border border-dashed border-neutral-300">
+          No opponent selected. Click any competitor in the Bracket View or Competition Breakdown to view their public Smoothcomp event history, competition feats, footage window, and martial art study area.
+        </div>
+
+        <div id="inspector-content" class="hidden space-y-4">
+          <!-- Opponent Header Summary -->
+          <div id="inspector-header-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-neutral-50 border border-neutral-200 p-3 text-xs"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left Column: Past Events + Competition Feats -->
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Past Events (Public vs Private) -->
+              <div class="border border-neutral-300 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2 border-b border-neutral-200 pb-1.5">
+                  <h3 class="font-bold text-xs uppercase tracking-wide">Smoothcomp Event History</h3>
+                  <span id="inspector-visibility-tag" class="tag"></span>
+                </div>
+                <div id="inspector-events-body"></div>
+              </div>
+
+              <!-- Online Competition Feats -->
+              <div class="border border-neutral-300 p-3 space-y-2">
+                <h3 class="font-bold text-xs uppercase tracking-wide border-b border-neutral-200 pb-1.5">Online Competition Feats &amp; Scouting Notes</h3>
+                <div id="inspector-feats-body"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Small Video Window + Study Area -->
+            <div class="lg:col-span-5 space-y-4">
+              <!-- Small Competition Video Window -->
+              <div class="border border-neutral-300 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2 border-b border-neutral-200 pb-1.5">
+                  <h3 class="font-bold text-xs uppercase tracking-wide">Competition Footage Window</h3>
+                  <span id="video-clip-label" class="text-xs mono text-neutral-500"></span>
+                </div>
+                <div id="video-window-container" class="space-y-2">
+                  <div class="relative bg-neutral-900 border border-neutral-700 w-full aspect-video flex items-center justify-center overflow-hidden">
+                    <canvas id="match-video-canvas" class="w-full h-full block"></canvas>
+                    <iframe id="external-video-iframe" class="hidden w-full h-full border-0" title="External competition video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    <div id="video-empty-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center text-neutral-300 text-xs p-4 text-center bg-neutral-900">
+                      <p class="font-semibold">No Public Match Video Indexed</p>
+                      <p class="text-neutral-400 mt-1">Paste a YouTube competition link below to load footage for this opponent.</p>
+                    </div>
+                  </div>
+                  <div id="canvas-video-controls" class="flex flex-wrap items-center gap-2 text-xs">
+                    <button id="video-play-btn" type="button" class="btn text-xs">Play</button>
+                    <button id="video-reset-btn" type="button" class="btn text-xs">Reset</button>
+                    <input id="video-scrubber" type="range" min="0" max="100" value="0" class="flex-1 min-w-[100px]" aria-label="Match footage timeline" />
+                    <span id="video-time-display" class="mono text-neutral-600">0:00 / 0:15</span>
+                  </div>
+                  <div id="video-caption-bar" class="text-xs bg-neutral-100 border border-neutral-200 px-2 py-1 text-neutral-700"></div>
+                  <!-- Optional Custom YouTube URL Attach -->
+                  <form id="custom-video-form" class="flex gap-1.5 pt-1">
+                    <input id="custom-video-url" type="url" placeholder="Attach YouTube match URL (optional)..." class="flex-1 border border-neutral-400 px-2 py-1 text-xs bg-white" />
+                    <button type="submit" class="btn text-xs">Load URL</button>
+                    <button id="clear-custom-video-btn" type="button" class="hidden btn text-xs">Reset Clip</button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Martial Art Tag & Study Area -->
+              <div class="border border-neutral-300 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-1.5">
+                  <h3 class="font-bold text-xs uppercase tracking-wide">Study Area &amp; Counter Instructionals</h3>
+                  <span id="study-art-tag" class="tag font-semibold"></span>
+                </div>
+                <div id="study-area-body" class="space-y-2 text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DOMAIN CONSTANTS (STRICTLY JIU-JITSU & JUDO)
+      // =========================================================================
+      const ART_CONFIG = {
+        'Jiu-Jitsu': {
+          rulesets: ['Newbreed BJJ (Gi)', 'Gi (IBJJF)', 'No-Gi (Submission Grappling)'],
+          belts: ['White', 'Blue', 'Purple', 'Brown', 'Black'],
+          weights: ['-141.6 lbs (Feather)', 'Lightweight (148-158 lbs.)', '-154.6 lbs (Light)', '-168 lbs (Middle)', '-181.6 lbs (Medium Heavy)', '-195 lbs (Heavy)', '+222 lbs (Ultra Heavy)']
+        },
+        'Judo': {
+          rulesets: ['IJF Regular', 'Novice (No Armlocks)'],
+          belts: ['Novice (Below Brown)', 'Regular (Brown / Black)'],
+          weights: ['-66 kg', '-73 kg', '-81 kg', '-90 kg', '-100 kg', '+100 kg']
+        }
+      };
+
+      // Verified instructional library keyed by Martial Art & Technique Tag
+      const INSTRUCTIONAL_DB = {
+        'Jiu-Jitsu': {
+          defaultNote: 'Focus on positional control, grip fighting, and scoring discipline under IBJJF/Smoothcomp rules.',
+          links: [
+            { title: 'IBJJF Official Rule Book & Technical Fouls', url: 'https://ibjjf.com/books-videos', source: 'IBJJF', tag: 'Rules' },
+            { title: 'BJJ Fanatics — Guard Passing Instructional Library', url: 'https://bjjfanatics.com/collections/all/guard-passing', source: 'BJJ Fanatics', tag: 'Passing' }
+          ],
+          byStyle: {
+            'Guard Puller': [
+              { title: 'How to Pass Guards Quickly Using Leg Attacks — Craig Jones', url: 'https://bjjfanatics.com/products/how-to-pass-guards-quickly-and-easily-using-leg-attacks-by-craig-jones', source: 'BJJ Fanatics', tag: 'Counter Guard' },
+              { title: 'YouTube Study: Countering Guard Pulls & Immediate Toreando', url: 'https://www.youtube.com/results?search_query=bjj+counter+guard+pull+toreando+pass', source: 'YouTube', tag: 'Drill' }
+            ],
+            'Leg Locks': [
+              { title: 'How To Sit Back Into Leg Locks Without Getting Countered — Brian Glick', url: 'https://www.youtube.com/watch?v=FnGxelB7UCs', source: 'YouTube', tag: 'Leg Defense' },
+              { title: 'YouTube Study: Escaping Ashi Garami & Heel Hook Defense', url: 'https://www.youtube.com/results?search_query=bjj+ashi+garami+heel+hook+escape+defense', source: 'YouTube', tag: 'Defense' }
+            ],
+            'Pressure Passing': [
+              { title: 'BJJ Fanatics — Guard Passing & Pressure Systems', url: 'https://bjjfanatics.com/collections/all/guard-passing', source: 'BJJ Fanatics', tag: 'Study Passing' },
+              { title: 'YouTube Study: Framing Against Over-Under & Body Lock Passing', url: 'https://www.youtube.com/results?search_query=bjj+defense+against+over+under+and+body+lock+pass', source: 'YouTube', tag: 'Guard Retention' }
+            ],
+            'Wrestle-Up / Takedowns': [
+              { title: 'YouTube Study: Sprawl, Front Headlock & Guillotine Counters', url: 'https://www.youtube.com/results?search_query=bjj+front+headlock+counter+single+leg+wrestle+up', source: 'YouTube', tag: 'Takedown Defense' },
+              { title: 'BJJ Fanatics — Guard Passing Collection', url: 'https://bjjfanatics.com/collections/all/guard-passing', source: 'BJJ Fanatics', tag: 'Top Game' }
+            ]
+          }
+        },
+        'Judo': {
+          defaultNote: 'Prioritize kumi-kata (grip fighting), posture control, and fast transitions into ne-waza after failed throws.',
+          links: [
+            { title: 'Judo Fanatics — Complete Judo Technique Collection', url: 'https://judofanatics.com/collections/all/technique_judo', source: 'Judo Fanatics', tag: 'Techniques' },
+            { title: 'Ne-Waza Mastery by Travis Stevens', url: 'https://judofanatics.com/products/ne-waza-mastery-by-travis-stevens', source: 'Judo Fanatics', tag: 'Ne-Waza' }
+          ],
+          byStyle: {
+            'Drop Seoi-Nage': [
+              { title: 'Failed Drop Seoi Nage Into Newaza — Alexander Wieczerzak', url: 'https://www.youtube.com/watch?v=hjViLTwZNlk', source: 'YouTube', tag: 'Counter / Transition' },
+              { title: 'YouTube Study: Defending Drop Seoi-Nage & Clock Choke Counter', url: 'https://www.youtube.com/results?search_query=judo+counter+drop+seoi+nage+newaza', source: 'YouTube', tag: 'Counter' }
+            ],
+            'Uchi-Mata / Ashi-Waza': [
+              { title: 'Judo Fanatics — Uchi-Mata & Gripping Systems', url: 'https://judofanatics.com/collections/all/technique_judo', source: 'Judo Fanatics', tag: 'Grip & Counter' },
+              { title: 'YouTube Study: Uchi-Mata Sukashi & Te-Guruma Counters', url: 'https://www.youtube.com/results?search_query=judo+uchi+mata+counter+uchi+mata+sukashi', source: 'YouTube', tag: 'Counter' }
+            ],
+            'Ne-Waza Specialist': [
+              { title: 'Ne-Waza Mastery by Travis Stevens', url: 'https://judofanatics.com/products/ne-waza-mastery-by-travis-stevens', source: 'Judo Fanatics', tag: 'Groundwork' },
+              { title: 'YouTube Study: Judo Turtle Defense & Sankaku / Juji-Gatame Escapes', url: 'https://www.youtube.com/results?search_query=judo+turtle+defense+juji+gatame+escape', source: 'YouTube', tag: 'Defense' }
+            ],
+            'Power Gripping / O-Soto-Gari': [
+              { title: 'YouTube Study: Kumi-Kata Grip Breaking Against High Collar', url: 'https://www.youtube.com/results?search_query=judo+kumi+kata+break+high+collar+grip+counter+osoto+gari', source: 'YouTube', tag: 'Kumi-Kata' },
+              { title: 'Judo Fanatics — Judo Technique Collection', url: 'https://judofanatics.com/collections/all/technique_judo', source: 'Judo Fanatics', tag: 'Standing' }
+            ]
+          }
+        }
+      };
+
+      // =========================================================================
+      // 2. JSON TEMPLATE BUILDER (ZERO PLACEHOLDER / HARDCODED PERSONAL DATA)
+      // =========================================================================
+      function getBlankJsonTemplate() {
+        return {
+          profile: {
+            id: 'athlete-1',
+            name: 'Athlete Name',
+            academy: 'Academy Name',
+            primaryArt: 'Jiu-Jitsu',
+            ruleset: 'Gi (IBJJF)',
+            belt: 'Blue',
+            ageDivision: 'Adult',
+            gender: 'Male',
+            weightClass: '-168 lbs (Middle)',
+            wins: 0,
+            losses: 0
+          },
+          registeredEvents: [
+            {
+              id: 'event-1',
+              title: 'Tournament Name',
+              date: '2027-02-15',
+              location: 'City, State',
+              martialArt: 'Jiu-Jitsu',
+              ruleset: 'Gi (IBJJF)',
+              status: 'Registered',
+              registeredDivision: {
+                belt: 'Blue',
+                ageDivision: 'Adult',
+                gender: 'Male',
+                weightClass: '-168 lbs (Middle)'
+              },
+              competitorIds: ['opp-1', 'opp-2']
+            }
+          ],
+          upcomingEvents: [],
+          competitors: [
+            {
+              id: 'opp-1',
+              name: 'Opponent One',
+              academy: 'Academy A',
+              martialArt: 'Jiu-Jitsu',
+              belt: 'Blue',
+              ageDivision: 'Adult',
+              gender: 'Male',
+              weightClass: '-168 lbs (Middle)',
+              wins: 5,
+              losses: 2,
+              winMethod: 'Submission',
+              styleTag: 'Pressure Passing',
+              isPublic: true,
+              pastEvents: [],
+              feats: [],
+              videoUrl: ''
+            },
+            {
+              id: 'opp-2',
+              name: 'Opponent Two',
+              academy: 'Academy B',
+              martialArt: 'Jiu-Jitsu',
+              belt: 'Blue',
+              ageDivision: 'Adult',
+              gender: 'Male',
+              weightClass: '-168 lbs (Middle)',
+              wins: 3,
+              losses: 3,
+              winMethod: 'Points',
+              styleTag: 'Guard Puller',
+              isPublic: false,
+              pastEvents: [],
+              feats: [],
+              videoUrl: ''
+            }
+          ]
+        };
+      }
+
+      // =========================================================================
+      // 3. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        linkedAccount: null,
+        activeEvents: [],
+        activeCompetitors: [],
+        activeEventTab: 'registered', // 'registered' | 'upcoming'
+        artFilter: 'All',
+        selectedEventId: null,
+        prospectiveDims: {
+          art: 'Jiu-Jitsu',
+          ruleset: 'Gi (IBJJF)',
+          belt: 'Blue',
+          ageDivision: 'Adult',
+          gender: 'Male',
+          weightClass: '-168 lbs (Middle)'
+        },
+        currentBracketCompetitors: [],
+        selectedOpponentId: null,
+        customVideoByOpponent: {},
+        videoAnim: {
+          playing: false,
+          progress: 0, // 0..100
+          rafId: null,
+          lastTs: 0
+        }
+      };
+
+      // =========================================================================
+      // 4. HELPER FUNCTIONS
+      // =========================================================================
+      function showStatus(msg) {
+        const banner = document.getElementById('status-banner');
+        const text = document.getElementById('status-banner-text');
+        text.textContent = msg;
+        banner.classList.remove('hidden');
+      }
+
+      function computeRatio(wins, losses) {
+        if (losses === 0) return wins > 0 ? wins : 0;
+        return wins / losses;
+      }
+
+      function formatRatio(wins, losses) {
+        if (losses === 0) {
+          return wins > 0 ? `${wins.toFixed(2)} (Undefeated)` : '0.00';
+        }
+        return (wins / losses).toFixed(2);
+      }
+
+      function computeWinPct(wins, losses) {
+        const total = wins + losses;
+        if (total === 0) return 0;
+        return Math.round((wins / total) * 100);
+      }
+
+      function getSmoothcompBracketFormat(count) {
+        if (count <= 1) return 'Alone in Division (Merge Candidate)';
+        if (count === 2) return 'Single Elimination (2 Competitors)';
+        if (count === 3) return 'Round Robin (3 Competitors)';
+        if (count <= 7) return `Single Elimination w/ Bronze (${count} Competitors)`;
+        return `Single Elimination w/ Double Bronze (${count} Competitors)`;
+      }
+
+      function extractYouTubeEmbedUrl(rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          if (u.hostname.includes('youtube.com') && u.searchParams.get('v')) {
+            return `https://www.youtube.com/embed/${encodeURIComponent(u.searchParams.get('v'))}`;
+          }
+          if (u.hostname === 'youtu.be' && u.pathname.length > 1) {
+            return `https://www.youtube.com/embed/${encodeURIComponent(u.pathname.slice(1))}`;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =========================================================================
+      // 5. JSON DATA LOADING & NORMALIZATION
+      // =========================================================================
+
+      // =========================================================================
+      // 4B. DATA NORMALIZER (FORMATS LIVE API OR JSON PAYLOADS — ZERO PLACEHOLDERS)
+      // =========================================================================
+      function normalizeMartialArt(rawArt) {
+        const v = String(rawArt || '').toLowerCase();
+        if (v.includes('judo')) return 'Judo';
+        if (v.includes('jiu') || v.includes('bjj') || v.includes('grappling') || v.includes('no-gi') || v.includes('nogi') || v.includes('gi')) return 'Jiu-Jitsu';
+        return null;
+      }
+
+      function normalizeOssPayload(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          throw new Error('JSON root must be an object containing a "profile" (or athlete fields) and optional events/competitors.');
+        }
+        const rawProfile = raw.profile || raw.athlete || raw;
+        const art = normalizeMartialArt(rawProfile.primaryArt || rawProfile.martialArt || rawProfile.sport);
+        if (!art) {
+          throw new Error('Only Jiu-Jitsu and Judo profiles are supported (set "primaryArt" to "Jiu-Jitsu" or "Judo").');
+        }
+        if (!rawProfile.name) {
+          throw new Error('Profile data must include a "name" field.');
+        }
+
+        const cfg = ART_CONFIG[art];
+        const profileId = String(rawProfile.id || rawProfile.smoothcompId || `athlete-${Date.now()}`);
+        const profile = {
+          id: profileId,
+          url: rawProfile.url || rawProfile.profileUrl || '',
+          name: String(rawProfile.name),
+          academy: String(rawProfile.academy || rawProfile.club || 'Unlisted Academy'),
+          primaryArt: art,
+          ruleset: rawProfile.ruleset || cfg.rulesets[0],
+          belt: rawProfile.belt || rawProfile.rank || cfg.belts[0],
+          ageDivision: rawProfile.ageDivision || 'Adult',
+          gender: rawProfile.gender || 'Male',
+          weightClass: rawProfile.weightClass || rawProfile.weight || cfg.weights[0],
+          wins: Math.max(0, Number(rawProfile.wins) || 0),
+          losses: Math.max(0, Number(rawProfile.losses) || 0),
+          medals: rawProfile.medals || '',
+          ranking: rawProfile.ranking || '',
+          isPublic: rawProfile.isPublic !== false
+        };
+
+        const competitorMap = new Map();
+        const customVideos = {};
+
+        function registerCompetitor(c, idxHint, fallbackArt) {
+          if (!c || typeof c !== 'object') return null;
+          const cArt = normalizeMartialArt(c.martialArt || c.primaryArt || c.sport || fallbackArt || art);
+          if (!cArt) return null;
+          const cid = String(c.id || `opp-json-${idxHint}`);
+          const entry = {
+            id: cid,
+            name: String(c.name || `Competitor ${idxHint}`),
+            profileUrl: c.profileUrl || c.url || null,
+            academy: String(c.academy || c.club || 'Unlisted Academy'),
+            martialArt: cArt,
+            ruleset: c.ruleset || ART_CONFIG[cArt].rulesets[0],
+            belt: c.belt || profile.belt,
+            ageDivision: c.ageDivision || profile.ageDivision,
+            gender: c.gender || profile.gender,
+            weightClass: c.weightClass || profile.weightClass,
+            wins: Math.max(0, Number(c.wins) || 0),
+            losses: Math.max(0, Number(c.losses) || 0),
+            winMethod: String(c.winMethod || 'Not specified'),
+            styleTag: String(c.styleTag || (cArt === 'Judo' ? 'Uchi-Mata / Ashi-Waza' : 'Guard Puller')),
+            isPublic: c.isPublic !== false,
+            pastEvents: Array.isArray(c.pastEvents) ? c.pastEvents : [],
+            feats: Array.isArray(c.feats) ? c.feats : [],
+            videoClip: c.videoClip || null
+          };
+          const vidUrl = c.videoUrl || c.youtubeUrl || '';
+          if (vidUrl && extractYouTubeEmbedUrl(vidUrl)) {
+            customVideos[cid] = vidUrl;
+          }
+          competitorMap.set(cid, entry);
+          return entry;
+        }
+
+        const rawCompetitors = Array.isArray(raw.competitors)
+          ? raw.competitors
+          : (Array.isArray(raw.opponents) ? raw.opponents : (Array.isArray(raw.athletes) ? raw.athletes : []));
+        rawCompetitors.forEach((c, idx) => registerCompetitor(c, idx + 1, art));
+
+        const rawEvents = [];
+        if (Array.isArray(raw.events)) rawEvents.push(...raw.events);
+        if (Array.isArray(raw.registeredEvents)) {
+          raw.registeredEvents.forEach(ev => rawEvents.push({ ...ev, _forceRegistered: true }));
+        }
+        if (Array.isArray(raw.upcomingEvents)) {
+          raw.upcomingEvents.forEach(ev => rawEvents.push({ ...ev, _forceUpcoming: true }));
+        }
+
+        const events = rawEvents
+          .map((ev, idx) => {
+            const eArt = normalizeMartialArt(ev.martialArt || ev.sport || art);
+            if (!eArt) return null;
+            let registeredFor = Array.isArray(ev.registeredFor) ? ev.registeredFor.map(String) : [];
+            if (ev._forceRegistered && !registeredFor.includes(profileId)) registeredFor.push(profileId);
+            if (ev._forceUpcoming) registeredFor = registeredFor.filter(x => x !== profileId);
+
+            // Support inline competitors/opponents inside each event object as well as competitorIds
+            let compIds = [];
+            if (Array.isArray(ev.competitorIds)) {
+              compIds = ev.competitorIds.map(String);
+            } else if (Array.isArray(ev.competitors) || Array.isArray(ev.opponents)) {
+              const inlineList = Array.isArray(ev.competitors) ? ev.competitors : ev.opponents;
+              inlineList.forEach((c, cIdx) => {
+                const reg = registerCompetitor(c, `${idx + 1}-${cIdx + 1}`, eArt);
+                if (reg) compIds.push(reg.id);
+              });
+            } else {
+              compIds = Array.from(competitorMap.values())
+                .filter(c => c.martialArt === eArt)
+                .map(c => c.id);
+            }
+
+            return {
+              id: String(ev.id || `ev-json-${idx + 1}`),
+              title: String(ev.title || ev.name || `Event ${idx + 1}`),
+              date: String(ev.date || 'TBD'),
+              location: String(ev.location || 'Location unlisted'),
+              martialArt: eArt,
+              ruleset: ev.ruleset || ART_CONFIG[eArt].rulesets[0],
+              registeredFor,
+              status: String(ev.status || (registeredFor.includes(profileId) ? 'Registered' : 'Upcoming')),
+              registeredDivision: ev.registeredDivision || {
+                belt: profile.belt,
+                ageDivision: profile.ageDivision,
+                gender: profile.gender,
+                weightClass: profile.weightClass
+              },
+              competitorIds: compIds
+            };
+          })
+          .filter(Boolean);
+
+        return { profile, events, competitors: Array.from(competitorMap.values()), customVideos };
+      }
+
+      function linkProfile(profile, customEvents, customCompetitors, customVideos) {
+        state.linkedAccount = { ...profile };
+        state.activeEvents = Array.isArray(customEvents) ? customEvents : [];
+        state.activeCompetitors = Array.isArray(customCompetitors) ? customCompetitors : [];
+        state.selectedOpponentId = null;
+        state.customVideoByOpponent = customVideos && typeof customVideos === 'object' ? { ...customVideos } : {};
+        stopVideoLoop();
+
+        // Initialize prospective dimensions from profile
+        const art = ART_CONFIG[profile.primaryArt] ? profile.primaryArt : 'Jiu-Jitsu';
+        state.prospectiveDims = {
+          art,
+          ruleset: profile.ruleset || ART_CONFIG[art].rulesets[0],
+          belt: ART_CONFIG[art].belts.includes(profile.belt) ? profile.belt : ART_CONFIG[art].belts[0],
+          ageDivision: profile.ageDivision || 'Adult',
+          gender: profile.gender || 'Male',
+          weightClass: ART_CONFIG[art].weights.includes(profile.weightClass) ? profile.weightClass : ART_CONFIG[art].weights[2]
+        };
+
+        // Pick first registered event if available, else upcoming
+        const regEvents = getEventsForTab('registered');
+        if (regEvents.length > 0) {
+          state.activeEventTab = 'registered';
+          state.selectedEventId = regEvents[0].id;
+        } else {
+          state.activeEventTab = 'upcoming';
+          const upEvents = getEventsForTab('upcoming');
+          state.selectedEventId = upEvents.length > 0 ? upEvents[0].id : null;
+        }
+
+        document.getElementById('link-section').classList.add('hidden');
+        document.getElementById('app-workspace').classList.remove('hidden');
+
+        syncProspectiveDropdowns();
+        renderAll();
+      }
+
+      function unlinkProfile() {
+        stopVideoLoop();
+        state.linkedAccount = null;
+        state.activeEvents = [];
+        state.activeCompetitors = [];
+        state.currentBracketCompetitors = [];
+        state.selectedEventId = null;
+        state.selectedOpponentId = null;
+        state.customVideoByOpponent = {};
+        const fileInput = document.getElementById('json-file-input');
+        if (fileInput) fileInput.value = '';
+        const fileNameEl = document.getElementById('json-file-name');
+        if (fileNameEl) fileNameEl.textContent = '';
+        document.getElementById('app-workspace').classList.add('hidden');
+        document.getElementById('link-section').classList.remove('hidden');
+        document.getElementById('header-account-bar').innerHTML = '<span class="text-neutral-500">Status: No JSON loaded</span>';
+      }
+
+      function getEventsForTab(tab) {
+        if (!state.linkedAccount) return [];
+        return state.activeEvents.filter(ev => {
+          if (state.artFilter !== 'All' && ev.martialArt !== state.artFilter) return false;
+          const isRegistered = ev.registeredFor.includes(state.linkedAccount.id);
+          return tab === 'registered' ? isRegistered : !isRegistered;
+        });
+      }
+
+      // =========================================================================
+      // 6. PROSPECTIVE BRACKET RESOLUTION
+      // =========================================================================
+      function syncProspectiveDropdowns() {
+        const d = state.prospectiveDims;
+        const cfg = ART_CONFIG[d.art];
+
+        const artSel = document.getElementById('dim-art');
+        const rulesetSel = document.getElementById('dim-ruleset');
+        const beltSel = document.getElementById('dim-belt');
+        const ageSel = document.getElementById('dim-age');
+        const genderSel = document.getElementById('dim-gender');
+        const weightSel = document.getElementById('dim-weight');
+
+        artSel.value = d.art;
+        rulesetSel.innerHTML = cfg.rulesets.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+        rulesetSel.value = cfg.rulesets.includes(d.ruleset) ? d.ruleset : cfg.rulesets[0];
+        d.ruleset = rulesetSel.value;
+
+        beltSel.innerHTML = cfg.belts.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        beltSel.value = cfg.belts.includes(d.belt) ? d.belt : cfg.belts[0];
+        d.belt = beltSel.value;
+
+        ageSel.value = d.ageDivision;
+        genderSel.value = d.gender;
+
+        weightSel.innerHTML = cfg.weights.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+        weightSel.value = cfg.weights.includes(d.weightClass) ? d.weightClass : cfg.weights[2];
+        d.weightClass = weightSel.value;
+      }
+
+      function resolveBracketCompetitors(eventObj) {
+        const user = state.linkedAccount;
+        const isRegistered = eventObj.registeredFor.includes(user.id);
+        const userEntry = {
+          id: user.id,
+          name: `${user.name} (You)`,
+          academy: user.academy,
+          martialArt: isRegistered ? eventObj.martialArt : state.prospectiveDims.art,
+          wins: user.wins,
+          losses: user.losses,
+          isPublic: true,
+          isUser: true,
+          styleTag: user.primaryArt === 'Judo' ? 'Uchi-Mata / Ashi-Waza' : 'Guard Puller',
+          winMethod: 'Points / Submission'
+        };
+
+        let opponents = [];
+        let mergeNote = '';
+
+        if (isRegistered) {
+          opponents = eventObj.competitorIds
+            .map(id => state.activeCompetitors.find(c => c.id === id))
+            .filter(Boolean);
+        } else {
+          // Prospective bracket: match pool by selected Martial Art first
+          const targetArt = state.prospectiveDims.art;
+          const sameArtPool = state.activeCompetitors.filter(c => c.martialArt === targetArt);
+
+          // Simulate realistic dimension filtering: exact belt/weight gets full pool;
+          // alternate belt/weight/age/gender filters a deterministic subset + Smoothcomp merge note
+          const exactWeightMatch = sameArtPool.filter(c => c.weightClass === state.prospectiveDims.weightClass);
+          const exactBeltMatch = sameArtPool.filter(c => c.belt === state.prospectiveDims.belt);
+
+          if (exactWeightMatch.length >= 3 && exactBeltMatch.length >= 3 && state.prospectiveDims.ageDivision === 'Adult' && state.prospectiveDims.gender === 'Male') {
+            opponents = sameArtPool.slice(0, 5);
+          } else {
+            // Deterministic subset based on dimension hash so switching dimensions visibly updates the prospective bracket
+            const seedStr = `${targetArt}|${state.prospectiveDims.belt}|${state.prospectiveDims.ageDivision}|${state.prospectiveDims.gender}|${state.prospectiveDims.weightClass}`;
+            let hash = 0;
+            for (let i = 0; i < seedStr.length; i++) hash = (hash * 31 + seedStr.charCodeAt(i)) % 997;
+            const rotated = sameArtPool.slice().sort((a, b) => {
+              const ha = (a.name.charCodeAt(0) + hash) % 17;
+              const hb = (b.name.charCodeAt(0) + hash) % 17;
+              return ha - hb;
+            });
+            const takeCount = Math.max(3, Math.min(rotated.length, 3 + (hash % 3)));
+            opponents = rotated.slice(0, takeCount);
+            mergeNote = `Smoothcomp Exception Preview: Fewer than 4 direct entries in ${state.prospectiveDims.ageDivision} ${state.prospectiveDims.gender} ${state.prospectiveDims.belt} ${state.prospectiveDims.weightClass}. Showing projected merged bracket (${opponents.length + 1} total competitors).`;
+          }
+        }
+
+        const userNameLower = String(user.name || '').trim().toLowerCase();
+        const filteredOpponents = opponents.filter(o => o.id !== user.id && String(o.name || '').trim().toLowerCase() !== userNameLower);
+
+        return {
+          competitors: [userEntry, ...filteredOpponents],
+          opponents: filteredOpponents,
+          isRegistered,
+          mergeNote
+        };
+      }
+
+      // =========================================================================
+      // 7. RENDERING
+      // =========================================================================
+      function renderAll() {
+        if (!state.linkedAccount) return;
+        renderHeaderAndProfile();
+        renderEventsList();
+        renderBracketAndBreakdown();
+        renderInspector();
+      }
+
+      function renderHeaderAndProfile() {
+        const u = state.linkedAccount;
+        document.getElementById('header-account-bar').innerHTML = `
+          <span class="tag mono">${escapeHtml(u.id)}</span>
+          <span class="font-semibold">${escapeHtml(u.name)}</span>
+          <span class="text-neutral-500">(${escapeHtml(u.primaryArt)})</span>
+        `;
+        document.getElementById('linked-profile-name').innerHTML = `${escapeHtml(u.name)} <span class="font-normal mono text-xs text-neutral-500">[${escapeHtml(u.id)}]</span>`;
+        document.getElementById('linked-profile-summary').innerHTML = `
+          Academy: <strong>${escapeHtml(u.academy)}</strong> &middot;
+          Art: <strong>${escapeHtml(u.primaryArt)}</strong> &middot;
+          Rank: <strong>${escapeHtml(u.belt)}</strong> &middot;
+          Division: <strong>${escapeHtml(u.ageDivision)} ${escapeHtml(u.gender)} ${escapeHtml(u.weightClass)}</strong> &middot;
+          Record: <strong>${u.wins}W - ${u.losses}L</strong>${u.medals ? ` &middot; Medals: <strong>${escapeHtml(u.medals)}</strong>` : ''}${u.ranking ? ` &middot; Ranking: <strong>${escapeHtml(u.ranking)}</strong>` : ''}${u.url ? ` &middot; <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" class="underline">Smoothcomp Profile &rarr;</a>` : ''}
+        `;
+      }
+
+      function renderEventsList() {
+        const regAll = getEventsForTab('registered');
+        const upAll = getEventsForTab('upcoming');
+        document.getElementById('registered-count').textContent = regAll.length;
+        document.getElementById('upcoming-count').textContent = upAll.length;
+
+        document.getElementById('tab-registered').classList.toggle('active', state.activeEventTab === 'registered');
+        document.getElementById('tab-upcoming').classList.toggle('active', state.activeEventTab === 'upcoming');
+
+        const list = state.activeEventTab === 'registered' ? regAll : upAll;
+        const container = document.getElementById('events-list');
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="col-span-full text-xs text-neutral-500 border border-dashed border-neutral-300 p-4">No ${state.activeEventTab} events match the current martial art filter.</div>`;
+          state.selectedEventId = null;
+          return;
+        }
+
+        if (!list.some(e => e.id === state.selectedEventId)) {
+          state.selectedEventId = list[0].id;
+        }
+
+        container.innerHTML = list.map(ev => {
+          const active = ev.id === state.selectedEventId;
+          return `
+            <button type="button" data-event-id="${escapeHtml(ev.id)}" class="event-card text-left border p-3 transition-none ${active ? 'border-[#0b1f3a] bg-[#e8eff8] border-2' : 'border-[#c5d3e6] bg-white hover:bg-[#f2f6fc]'}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="tag font-semibold">${escapeHtml(ev.martialArt)}</span>
+                <span class="text-xs mono text-neutral-600">${escapeHtml(ev.date)}</span>
+              </div>
+              <div class="font-bold text-sm leading-snug">${escapeHtml(ev.title)}</div>
+              <div class="text-xs text-neutral-600 mt-1">${escapeHtml(ev.location)} &middot; ${escapeHtml(ev.ruleset)}</div>
+              <div class="text-xs mt-1.5 font-medium ${active ? 'text-neutral-900 underline' : 'text-neutral-500'}">
+                ${escapeHtml(ev.status)} ${active ? '(Selected)' : '— Click to view bracket'}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.event-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedEventId = btn.getAttribute('data-event-id');
+            const ev = state.activeEvents.find(e => e.id === state.selectedEventId);
+            if (ev && !ev.registeredFor.includes(state.linkedAccount.id)) {
+              state.prospectiveDims.art = ev.martialArt;
+              state.prospectiveDims.ruleset = ev.ruleset;
+              syncProspectiveDropdowns();
+            }
+            state.selectedOpponentId = null;
+            stopVideoLoop();
+            renderEventsList();
+            renderBracketAndBreakdown();
+            renderInspector();
+          });
+        });
+      }
+
+      function renderBracketAndBreakdown() {
+        const ev = state.activeEvents.find(e => e.id === state.selectedEventId);
+        const bracketSec = document.getElementById('bracket-section');
+        const breakdownSec = document.getElementById('breakdown-section');
+
+        if (!ev) {
+          bracketSec.classList.add('hidden');
+          breakdownSec.classList.add('hidden');
+          return;
+        }
+        bracketSec.classList.remove('hidden');
+        breakdownSec.classList.remove('hidden');
+
+        const resolved = resolveBracketCompetitors(ev);
+        state.currentBracketCompetitors = resolved.competitors;
+
+        // Title & Prospective Controls visibility
+        const prospBox = document.getElementById('prospective-controls');
+        const mergeNoteEl = document.getElementById('prospective-merge-note');
+
+        if (resolved.isRegistered) {
+          const rd = ev.registeredDivision;
+          document.getElementById('bracket-section-title').textContent = `Current Registered Bracket — ${ev.title}`;
+          document.getElementById('bracket-section-subtitle').textContent = `Official registered division for ${state.linkedAccount.name}.`;
+          document.getElementById('bracket-division-label').textContent = `${ev.martialArt} / ${ev.ruleset} / ${rd.ageDivision} ${rd.gender} ${rd.belt} ${rd.weightClass}`;
+          prospBox.classList.add('hidden');
+        } else {
+          const d = state.prospectiveDims;
+          document.getElementById('bracket-section-title').textContent = `Prospective Bracket — ${ev.title}`;
+          document.getElementById('bracket-section-subtitle').textContent = 'Estimated bracket placement based on your selected belt/skill level, age, gender, and weight dimensions.';
+          document.getElementById('bracket-division-label').textContent = `${d.art} / ${d.ruleset} / ${d.ageDivision} ${d.gender} ${d.belt} ${d.weightClass}`;
+          prospBox.classList.remove('hidden');
+          if (resolved.mergeNote) {
+            mergeNoteEl.textContent = resolved.mergeNote;
+            mergeNoteEl.classList.remove('hidden');
+          } else {
+            mergeNoteEl.classList.add('hidden');
+          }
+        }
+
+        document.getElementById('bracket-format-badge').textContent = getSmoothcompBracketFormat(resolved.competitors.length);
+        document.getElementById('competitor-count').textContent = resolved.competitors.length;
+
+        // Render Simple Matchups (Pairings)
+        const matchupsEl = document.getElementById('bracket-matchups');
+        const pairs = [];
+        for (let i = 0; i < resolved.competitors.length; i += 2) {
+          pairs.push([resolved.competitors[i], resolved.competitors[i + 1] || null]);
+        }
+        matchupsEl.innerHTML = pairs.map((pair, idx) => {
+          const a = pair[0];
+          const b = pair[1];
+          return `
+            <div class="border border-neutral-300 bg-neutral-50 p-2 text-xs space-y-1">
+              <div class="mono text-[11px] text-neutral-500">Match ${idx + 1}</div>
+              <div class="flex justify-between gap-1 ${a.isUser ? 'font-bold' : ''}">
+                <span>${escapeHtml(a.name)}</span>
+                <span class="mono text-neutral-600">${a.wins}-${a.losses}</span>
+              </div>
+              <div class="border-t border-neutral-200 pt-1 flex justify-between gap-1 ${b && b.isUser ? 'font-bold' : ''}">
+                <span>${b ? escapeHtml(b.name) : '<em class="text-neutral-400">BYE</em>'}</span>
+                <span class="mono text-neutral-600">${b ? `${b.wins}-${b.losses}` : ''}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Render Full Roster Table
+        const tbody = document.getElementById('bracket-roster-tbody');
+        tbody.innerHTML = resolved.competitors.map((c, idx) => {
+          const ratioStr = formatRatio(c.wins, c.losses);
+          const winPct = computeWinPct(c.wins, c.losses);
+          const isSelected = c.id === state.selectedOpponentId;
+          return `
+            <tr class="${c.isUser ? 'bg-neutral-100 font-semibold' : 'row-selectable'} ${isSelected ? 'row-selected' : ''}" data-opp-id="${c.isUser ? '' : escapeHtml(c.id)}">
+              <td class="mono">#${idx + 1}</td>
+              <td>${escapeHtml(c.name)}</td>
+              <td>${escapeHtml(c.academy)}</td>
+              <td>${c.isUser ? 'Linked' : (c.isPublic ? 'Public' : '<span class="text-neutral-500">Private</span>')}</td>
+              <td class="mono">${c.wins} - ${c.losses}</td>
+              <td class="mono">${escapeHtml(ratioStr)}</td>
+              <td class="mono">${winPct}%</td>
+              <td><span class="tag">${escapeHtml(c.martialArt)}</span></td>
+              <td>
+                ${c.isUser
+                  ? '<span class="text-xs text-neutral-500">Your Entry</span>'
+                  : `<button type="button" class="btn text-xs py-0.5 px-2 inspect-opp-btn" data-opp-id="${escapeHtml(c.id)}">Inspect</button>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Attach click handlers to roster rows & buttons
+        tbody.querySelectorAll('tr[data-opp-id]').forEach(row => {
+          const id = row.getAttribute('data-opp-id');
+          if (!id) return;
+          row.addEventListener('click', () => selectOpponent(id));
+        });
+
+        // Render Section 4: Aggregate Metrics + 3 Required Lists
+        const opps = resolved.opponents;
+        const totalMatches = opps.reduce((acc, o) => acc + o.wins + o.losses, 0);
+        const avgWinPct = opps.length > 0
+          ? Math.round(opps.reduce((acc, o) => acc + computeWinPct(o.wins, o.losses), 0) / opps.length)
+          : 0;
+        const publicCount = opps.filter(o => o.isPublic).length;
+        const footageCount = opps.filter(o => Boolean(o.videoClip || state.customVideoByOpponent[o.id])).length;
+
+        document.getElementById('bracket-summary-metrics').innerHTML = `
+          <div class="border border-neutral-300 p-2.5 bg-neutral-50">
+            <div class="text-xs text-neutral-500">Opponents in Bracket</div>
+            <div class="text-lg font-bold mono">${opps.length}</div>
+          </div>
+          <div class="border border-neutral-300 p-2.5 bg-neutral-50">
+            <div class="text-xs text-neutral-500">Combined Opponent Matches</div>
+            <div class="text-lg font-bold mono">${totalMatches}</div>
+          </div>
+          <div class="border border-neutral-300 p-2.5 bg-neutral-50">
+            <div class="text-xs text-neutral-500">Avg Opponent Win %</div>
+            <div class="text-lg font-bold mono">${avgWinPct}%</div>
+          </div>
+          <div class="border border-neutral-300 p-2.5 bg-neutral-50">
+            <div class="text-xs text-neutral-500">Public Profiles</div>
+            <div class="text-lg font-bold mono">${publicCount} / ${opps.length}</div>
+          </div>
+          <div class="border border-neutral-300 p-2.5 bg-neutral-50">
+            <div class="text-xs text-neutral-500">Indexed Match Footage</div>
+            <div class="text-lg font-bold mono">${footageCount} / ${opps.length}</div>
+          </div>
+        `;
+
+        // 1. Most Wins
+        const byMostWins = opps.slice().sort((a, b) => b.wins - a.wins || a.losses - b.losses);
+        renderBreakdownList('list-most-wins', byMostWins, o => `${o.wins} Wins (${o.wins}-${o.losses})`);
+
+        // 2. Highest Win-to-Loss Ratio
+        const byHighestRatio = opps.slice().sort((a, b) => {
+          const ra = computeRatio(a.wins, a.losses);
+          const rb = computeRatio(b.wins, b.losses);
+          if (rb !== ra) return rb - ra;
+          return b.wins - a.wins;
+        });
+        renderBreakdownList('list-highest-ratio', byHighestRatio, o => `Ratio ${formatRatio(o.wins, o.losses)} (${computeWinPct(o.wins, o.losses)}%)`);
+
+        // 3. Most Losses
+        const byMostLosses = opps.slice().sort((a, b) => b.losses - a.losses || a.wins - b.wins);
+        renderBreakdownList('list-most-losses', byMostLosses, o => `${o.losses} Losses (${o.wins}-${o.losses})`);
+
+        // Auto-select top opponent if none selected yet
+        if (!state.selectedOpponentId && byMostWins.length > 0) {
+          state.selectedOpponentId = byMostWins[0].id;
+          renderBracketAndBreakdown();
+        }
+      }
+
+      function renderBreakdownList(containerId, items, metricFormatter) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = items.map((o, idx) => {
+          const selected = o.id === state.selectedOpponentId;
+          return `
+            <button type="button" data-opp-id="${escapeHtml(o.id)}" class="breakdown-item w-full text-left border px-2.5 py-2 text-xs flex items-center justify-between gap-2 ${selected ? 'border-[#0b1f3a] bg-[#dce8f8] border-2 font-semibold' : 'border-[#c5d3e6] bg-white hover:bg-[#f2f6fc]'}">
+              <div>
+                <div>${idx === 0 ? '<span class="mono font-bold mr-1">[#1]</span>' : `<span class="mono text-neutral-400 mr-1">#${idx + 1}</span>`}${escapeHtml(o.name)}</div>
+                <div class="text-[11px] text-neutral-500">${escapeHtml(o.academy)} &middot; ${o.isPublic ? 'Public' : 'Private'}</div>
+              </div>
+              <div class="mono text-right shrink-0">${escapeHtml(metricFormatter(o))}</div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.breakdown-item').forEach(btn => {
+          btn.addEventListener('click', () => selectOpponent(btn.getAttribute('data-opp-id')));
+        });
+      }
+
+      function selectOpponent(oppId) {
+        stopVideoLoop();
+        state.selectedOpponentId = oppId;
+        state.videoAnim.progress = 0;
+        renderBracketAndBreakdown();
+        renderInspector();
+        document.getElementById('inspector-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      // =========================================================================
+      // 8. OPPONENT INSPECTOR & VIDEO WINDOW
+      // =========================================================================
+      function renderInspector() {
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        const emptyEl = document.getElementById('inspector-empty');
+        const contentEl = document.getElementById('inspector-content');
+        const badgesEl = document.getElementById('inspector-badges');
+
+        if (!opp) {
+          emptyEl.classList.remove('hidden');
+          contentEl.classList.add('hidden');
+          badgesEl.innerHTML = '';
+          document.getElementById('inspector-subtitle').textContent = 'Select an opponent from any breakdown list or the bracket roster above.';
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+        document.getElementById('inspector-subtitle').textContent = `Scouting breakdown for ${opp.name} (${opp.academy})`;
+        badgesEl.innerHTML = `
+          <span class="tag font-semibold">${escapeHtml(opp.martialArt)}</span>
+          <span class="tag">${escapeHtml(opp.styleTag)}</span>
+          <span class="tag">${opp.isPublic ? 'Public Profile' : 'Private Profile'}</span>
+        `;
+
+        // Header summary grid
+        document.getElementById('inspector-header-grid').innerHTML = `
+          <div><span class="text-neutral-500 block">Athlete</span><strong>${escapeHtml(opp.name)}</strong></div>
+          <div><span class="text-neutral-500 block">Record (W-L)</span><strong class="mono">${opp.wins} - ${opp.losses} (${computeWinPct(opp.wins, opp.losses)}%)</strong></div>
+          <div><span class="text-neutral-500 block">W/L Ratio</span><strong class="mono">${escapeHtml(formatRatio(opp.wins, opp.losses))}</strong></div>
+          <div><span class="text-neutral-500 block">Primary Win Method</span><strong>${escapeHtml(opp.winMethod)}</strong>${opp.profileUrl ? `<a href="${escapeHtml(opp.profileUrl)}" target="_blank" rel="noopener noreferrer" class="block underline text-neutral-600 mt-0.5">View Smoothcomp Profile &rarr;</a>` : ''}</div>
+        `;
+
+        // A. Past Events (Public vs Private)
+        document.getElementById('inspector-visibility-tag').textContent = opp.isPublic ? 'Account: Public' : 'Account: Private';
+        const eventsBody = document.getElementById('inspector-events-body');
+        if (!opp.isPublic) {
+          eventsBody.innerHTML = `
+            <div class="text-xs bg-neutral-100 border border-neutral-300 p-3 text-neutral-700">
+              <strong>Private Smoothcomp Profile:</strong> ${escapeHtml(opp.name)} has restricted public profile visibility. Past Smoothcomp tournament registrations and match logs cannot be displayed.
+            </div>
+          `;
+        } else if (!opp.pastEvents || opp.pastEvents.length === 0) {
+          eventsBody.innerHTML = '<p class="text-xs text-neutral-500">No past Smoothcomp events recorded.</p>';
+        } else {
+          eventsBody.innerHTML = `
+            <div class="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Art</th>
+                    <th>Division</th>
+                    <th>Placement</th>
+                    <th>W-L</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${opp.pastEvents.map(pe => `
+                    <tr>
+                      <td>${escapeHtml(pe.event)}</td>
+                      <td class="mono">${escapeHtml(pe.date)}</td>
+                      <td>${escapeHtml(pe.art)}</td>
+                      <td>${escapeHtml(pe.division)}</td>
+                      <td>${escapeHtml(pe.placement)}</td>
+                      <td class="mono">${escapeHtml(pe.record)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        // B. Online Competition Feats
+        const featsBody = document.getElementById('inspector-feats-body');
+        if (opp.feats && opp.feats.length > 0) {
+          featsBody.innerHTML = `
+            <ul class="list-disc pl-4 space-y-1 text-xs text-neutral-800">
+              ${opp.feats.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
+            </ul>
+          `;
+        } else {
+          featsBody.innerHTML = '<p class="text-xs text-neutral-500">No public online competition feats indexed for this athlete.</p>';
+        }
+
+        // C. Video Window
+        renderVideoWindow(opp);
+
+        // D. Study Area (Martial Art Tag -> Counter Instructionals)
+        renderStudyArea(opp);
+      }
+
+      function renderStudyArea(opp) {
+        const art = opp.martialArt;
+        const artData = INSTRUCTIONAL_DB[art];
+        document.getElementById('study-art-tag').textContent = `Tag: ${art}`;
+        const container = document.getElementById('study-area-body');
+
+        if (!artData) {
+          container.innerHTML = '<p class="text-neutral-500">No martial art tag found for study recommendations.</p>';
+          return;
+        }
+
+        const styleLinks = (artData.byStyle && artData.byStyle[opp.styleTag]) ? artData.byStyle[opp.styleTag] : [];
+        const allLinks = [...styleLinks, ...artData.links];
+
+        container.innerHTML = `
+          <div class="bg-neutral-50 border border-neutral-200 p-2 text-xs">
+            <strong>Matchup Focus (${escapeHtml(opp.styleTag)}):</strong> ${escapeHtml(artData.defaultNote)}
+          </div>
+          <div class="space-y-1.5">
+            ${allLinks.map(link => `
+              <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="block border border-neutral-300 bg-white hover:bg-neutral-100 p-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold underline text-neutral-900">${escapeHtml(link.title)}</span>
+                  <span class="tag shrink-0">${escapeHtml(link.tag)}</span>
+                </div>
+                <div class="text-[11px] text-neutral-500 mt-0.5">${escapeHtml(link.source)} &rarr; Opens in new tab</div>
+              </a>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 9. INTERACTIVE MATCH FOOTAGE WINDOW (CANVAS REPLAY + OPTIONAL YOUTUBE URL)
+      // =========================================================================
+      // Verified YouTube instructional videos shown when no competition footage exists for an opponent
+      const FALLBACK_INSTRUCTIONAL_VIDEOS = {
+        'Jiu-Jitsu': {
+          'Pressure Passing': {
+            title: 'Guard Passing Basics — Mikey Musumeci',
+            url: 'https://www.youtube.com/watch?v=OqcjOfmH-14',
+            embed: 'https://www.youtube.com/embed/OqcjOfmH-14'
+          },
+          'Guard Puller': {
+            title: 'How to Pass The Open Guard: Complete Guide — Jon Thomas BJJ',
+            url: 'https://www.youtube.com/watch?v=pn59xw1z9nE',
+            embed: 'https://www.youtube.com/embed/pn59xw1z9nE'
+          },
+          'Leg Locks': {
+            title: 'How To Sit Back Into Leg Locks Without Getting Countered — Brian Glick',
+            url: 'https://www.youtube.com/watch?v=FnGxelB7UCs',
+            embed: 'https://www.youtube.com/embed/FnGxelB7UCs'
+          },
+          'Wrestle-Up / Takedowns': {
+            title: 'Wrestling Up: 3 Ways to Counter Resistance — Damien Anderson (B-Team)',
+            url: 'https://www.youtube.com/watch?v=l-PEzJsb-2c',
+            embed: 'https://www.youtube.com/embed/l-PEzJsb-2c'
+          },
+          default: {
+            title: 'GOD LEVEL Guard Passing — John Danaher',
+            url: 'https://www.youtube.com/watch?v=T4C4oPpwOSU',
+            embed: 'https://www.youtube.com/embed/T4C4oPpwOSU'
+          }
+        },
+        'Judo': {
+          'Drop Seoi-Nage': {
+            title: 'Failed Drop Seoi Nage Into Newaza — Alexander Wieczerzak',
+            url: 'https://www.youtube.com/watch?v=hjViLTwZNlk',
+            embed: 'https://www.youtube.com/embed/hjViLTwZNlk'
+          },
+          'Uchi-Mata / Ashi-Waza': {
+            title: 'Your Guide for Defending Judo\'s Biggest Throw, Uchi Mata — Shintaro Higashi',
+            url: 'https://www.youtube.com/watch?v=H2cFdFi7IiI',
+            embed: 'https://www.youtube.com/embed/H2cFdFi7IiI'
+          },
+          'Ne-Waza Specialist': {
+            title: 'Failed Drop Seoi Nage Into Newaza — Alexander Wieczerzak',
+            url: 'https://www.youtube.com/watch?v=hjViLTwZNlk',
+            embed: 'https://www.youtube.com/embed/hjViLTwZNlk'
+          },
+          'Power Gripping / O-Soto-Gari': {
+            title: 'Uchimata Counter for Judo and BJJ — Shintaro Higashi',
+            url: 'https://www.youtube.com/watch?v=uts_gLim6xs',
+            embed: 'https://www.youtube.com/embed/uts_gLim6xs'
+          },
+          default: {
+            title: 'Your Guide for Defending Judo\'s Biggest Throw, Uchi Mata — Shintaro Higashi',
+            url: 'https://www.youtube.com/watch?v=H2cFdFi7IiI',
+            embed: 'https://www.youtube.com/embed/H2cFdFi7IiI'
+          }
+        }
+      };
+
+      function getFallbackInstructionalVideo(opp) {
+        const artMap = FALLBACK_INSTRUCTIONAL_VIDEOS[opp.martialArt] || FALLBACK_INSTRUCTIONAL_VIDEOS['Jiu-Jitsu'];
+        return artMap[opp.styleTag] || artMap.default;
+      }
+
+      function renderVideoWindow(opp) {
+        const canvas = document.getElementById('match-video-canvas');
+        const iframe = document.getElementById('external-video-iframe');
+        const emptyOverlay = document.getElementById('video-empty-overlay');
+        const controls = document.getElementById('canvas-video-controls');
+        const captionBar = document.getElementById('video-caption-bar');
+        const labelEl = document.getElementById('video-clip-label');
+        const clearBtn = document.getElementById('clear-custom-video-btn');
+        const urlInput = document.getElementById('custom-video-url');
+
+        const customUrl = state.customVideoByOpponent[opp.id];
+        urlInput.value = customUrl || '';
+
+        if (customUrl) {
+          const embed = extractYouTubeEmbedUrl(customUrl);
+          if (embed) {
+            stopVideoLoop();
+            canvas.classList.add('hidden');
+            emptyOverlay.classList.add('hidden');
+            controls.classList.add('hidden');
+            iframe.src = embed;
+            iframe.classList.remove('hidden');
+            clearBtn.classList.remove('hidden');
+            labelEl.textContent = 'Custom YouTube Link';
+            captionBar.textContent = `Loaded external competition footage: ${customUrl}`;
+            return;
+          }
+        }
+
+        // Reset external iframe
+        iframe.src = '';
+        iframe.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+
+        if (!opp.videoClip) {
+          stopVideoLoop();
+          const fallback = getFallbackInstructionalVideo(opp);
+          canvas.classList.add('hidden');
+          controls.classList.add('hidden');
+          emptyOverlay.classList.add('hidden');
+          iframe.src = fallback.embed;
+          iframe.classList.remove('hidden');
+          labelEl.textContent = 'Instructional Video (No Comp Footage)';
+          captionBar.innerHTML = `No competition footage available for <strong>${escapeHtml(opp.name)}</strong> — playing ${escapeHtml(opp.martialArt)} instructional: <a href="${escapeHtml(fallback.url)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">${escapeHtml(fallback.title)} &rarr;</a>`;
+          return;
+        }
+
+        emptyOverlay.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        controls.classList.remove('hidden');
+        labelEl.textContent = opp.videoClip.title;
+        document.getElementById('video-scrubber').value = Math.round(state.videoAnim.progress);
+        document.getElementById('video-play-btn').textContent = state.videoAnim.playing ? 'Pause' : 'Play';
+        drawVideoFrame(opp);
+      }
+
+      function drawVideoFrame(opp) {
+        const canvas = document.getElementById('match-video-canvas');
+        if (!canvas || !opp || !opp.videoClip) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(320, Math.floor(rect.width || 480));
+        const h = Math.max(180, Math.floor(rect.height || 270));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext('2d');
+        const pct = state.videoAnim.progress / 100;
+        const sec = pct * opp.videoClip.durationSec;
+
+        // Mat background
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Simple competition mat boundary
+        ctx.strokeStyle = '#3f3f46';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+        ctx.strokeStyle = '#52525b';
+        ctx.strokeRect(42, 36, w - 84, h - 72);
+
+        // Two minimal athlete markers moving along the mat based on timeline
+        const phase = pct * Math.PI * 2;
+        const cx = w / 2;
+        const cy = h / 2;
+        const oppX = cx - 40 + Math.sin(phase) * 35;
+        const oppY = cy + Math.cos(phase * 1.5) * 18;
+        const foeX = cx + 40 - Math.sin(phase) * 30;
+        const foeY = cy - Math.cos(phase * 1.2) * 18;
+
+        // Connection line (grip / clinch)
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(oppX, oppY);
+        ctx.lineTo(foeX, foeY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Opponent marker (Blue/White Gi)
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(oppX, oppY, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('OPP', oppX, oppY + 3);
+
+        // Other competitor marker
+        ctx.fillStyle = '#e4e4e7';
+        ctx.beginPath();
+        ctx.arc(foeX, foeY, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111111';
+        ctx.fillText('B', foeX, foeY + 3);
+
+        // Top HUD overlay
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(0, 0, w, 24);
+        ctx.fillStyle = '#f4f4f5';
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`OSS TAPE // ${opp.martialArt.toUpperCase()}`, 10, 16);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${sec.toFixed(1)}s / ${opp.videoClip.durationSec}s`, w - 10, 16);
+
+        // Determine active event caption
+        let activeLabel = opp.videoClip.events[0].label;
+        for (const ev of opp.videoClip.events) {
+          if (sec >= ev.t) activeLabel = ev.label;
+        }
+        document.getElementById('video-caption-bar').textContent = activeLabel;
+        const sWhole = Math.floor(sec);
+        document.getElementById('video-time-display').textContent = `0:${String(sWhole).padStart(2, '0')} / 0:${String(opp.videoClip.durationSec).padStart(2, '0')}`;
+      }
+
+      function stopVideoLoop() {
+        state.videoAnim.playing = false;
+        if (state.videoAnim.rafId) {
+          cancelAnimationFrame(state.videoAnim.rafId);
+          state.videoAnim.rafId = null;
+        }
+        const btn = document.getElementById('video-play-btn');
+        if (btn) btn.textContent = 'Play';
+      }
+
+      function toggleVideoPlay() {
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        if (!opp || !opp.videoClip) return;
+        if (state.videoAnim.playing) {
+          stopVideoLoop();
+          return;
+        }
+        if (state.videoAnim.progress >= 100) state.videoAnim.progress = 0;
+        state.videoAnim.playing = true;
+        state.videoAnim.lastTs = performance.now();
+        document.getElementById('video-play-btn').textContent = 'Pause';
+
+        function step(ts) {
+          if (!state.videoAnim.playing) return;
+          const dt = (ts - state.videoAnim.lastTs) / 1000;
+          state.videoAnim.lastTs = ts;
+          state.videoAnim.progress += (dt / opp.videoClip.durationSec) * 100;
+          if (state.videoAnim.progress >= 100) {
+            state.videoAnim.progress = 100;
+            drawVideoFrame(opp);
+            document.getElementById('video-scrubber').value = 100;
+            stopVideoLoop();
+            return;
+          }
+          document.getElementById('video-scrubber').value = Math.round(state.videoAnim.progress);
+          drawVideoFrame(opp);
+          state.videoAnim.rafId = requestAnimationFrame(step);
+        }
+        state.videoAnim.rafId = requestAnimationFrame(step);
+      }
+
+      // =========================================================================
+      // 10. EVENT LISTENERS
+      // =========================================================================
+      document.getElementById('status-banner-close').addEventListener('click', () => {
+        document.getElementById('status-banner').classList.add('hidden');
+      });
+
+      function loadJsonText(rawText, sourceLabel) {
+        const errEl = document.getElementById('json-import-error');
+        errEl.textContent = '';
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) {
+          errEl.textContent = 'Please upload a .json file or paste JSON data first.';
+          return;
+        }
+        try {
+          const parsed = JSON.parse(trimmed);
+          const normalized = normalizeOssPayload(parsed);
+          linkProfile(normalized.profile, normalized.events, normalized.competitors, normalized.customVideos);
+          if (sourceLabel) {
+            showStatus(`Loaded JSON data from ${sourceLabel}.`);
+          }
+        } catch (err) {
+          errEl.textContent = err.message || 'Invalid JSON syntax. Please check your file or input.';
+        }
+      }
+
+      function handleJsonFile(file) {
+        if (!file) return;
+        const errEl = document.getElementById('json-import-error');
+        const nameEl = document.getElementById('json-file-name');
+        errEl.textContent = '';
+        nameEl.textContent = `Selected file: ${file.name}`;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          document.getElementById('json-import-input').value = text;
+          loadJsonText(text, file.name);
+        };
+        reader.onerror = () => {
+          errEl.textContent = 'Could not read the selected JSON file.';
+        };
+        reader.readAsText(file);
+      }
+
+      document.getElementById('switch-account-btn').addEventListener('click', unlinkProfile);
+
+      // JSON File Input & Drag-and-Drop
+      const jsonFileInput = document.getElementById('json-file-input');
+      const dropzone = document.getElementById('json-dropzone');
+
+      jsonFileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleJsonFile(file);
+      });
+
+      dropzone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropzone.classList.add('bg-[#dce8f8]');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('bg-[#dce8f8]');
+      });
+      dropzone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropzone.classList.remove('bg-[#dce8f8]');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleJsonFile(file);
+      });
+
+      // Template Fill, Template Download, Clear, & Apply Paste
+      document.getElementById('load-sample-json-btn').addEventListener('click', () => {
+        document.getElementById('json-import-error').textContent = '';
+        document.getElementById('json-import-input').value = JSON.stringify(getBlankJsonTemplate(), null, 2);
+      });
+
+      document.getElementById('download-template-btn').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(getBlankJsonTemplate(), null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'oss-template.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showStatus('Downloaded oss-template.json.');
+      });
+
+      document.getElementById('clear-json-input-btn').addEventListener('click', () => {
+        document.getElementById('json-import-input').value = '';
+        document.getElementById('json-import-error').textContent = '';
+        document.getElementById('json-file-name').textContent = '';
+        jsonFileInput.value = '';
+      });
+
+      document.getElementById('apply-json-import-btn').addEventListener('click', () => {
+        loadJsonText(document.getElementById('json-import-input').value, 'pasted JSON');
+      });
+
+      // Events tabs & filter
+      document.getElementById('tab-registered').addEventListener('click', () => {
+        state.activeEventTab = 'registered';
+        state.selectedOpponentId = null;
+        stopVideoLoop();
+        renderEventsList();
+        renderBracketAndBreakdown();
+        renderInspector();
+      });
+
+      document.getElementById('tab-upcoming').addEventListener('click', () => {
+        state.activeEventTab = 'upcoming';
+        state.selectedOpponentId = null;
+        stopVideoLoop();
+        renderEventsList();
+        const ev = state.activeEvents.find(e => e.id === state.selectedEventId);
+        if (ev) {
+          state.prospectiveDims.art = ev.martialArt;
+          state.prospectiveDims.ruleset = ev.ruleset;
+          syncProspectiveDropdowns();
+        }
+        renderBracketAndBreakdown();
+        renderInspector();
+      });
+
+      document.getElementById('event-art-filter').addEventListener('change', e => {
+        state.artFilter = e.target.value;
+        state.selectedOpponentId = null;
+        stopVideoLoop();
+        renderEventsList();
+        renderBracketAndBreakdown();
+        renderInspector();
+      });
+
+      // Prospective Dimension Selectors
+      ['dim-art', 'dim-ruleset', 'dim-belt', 'dim-age', 'dim-gender', 'dim-weight'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          const prevArt = state.prospectiveDims.art;
+          state.prospectiveDims.art = document.getElementById('dim-art').value;
+          if (state.prospectiveDims.art !== prevArt) {
+            state.prospectiveDims.ruleset = ART_CONFIG[state.prospectiveDims.art].rulesets[0];
+            state.prospectiveDims.belt = ART_CONFIG[state.prospectiveDims.art].belts[0];
+            state.prospectiveDims.weightClass = ART_CONFIG[state.prospectiveDims.art].weights[2];
+            syncProspectiveDropdowns();
+          } else {
+            state.prospectiveDims.ruleset = document.getElementById('dim-ruleset').value;
+            state.prospectiveDims.belt = document.getElementById('dim-belt').value;
+            state.prospectiveDims.ageDivision = document.getElementById('dim-age').value;
+            state.prospectiveDims.gender = document.getElementById('dim-gender').value;
+            state.prospectiveDims.weightClass = document.getElementById('dim-weight').value;
+          }
+          state.selectedOpponentId = null;
+          stopVideoLoop();
+          renderBracketAndBreakdown();
+          renderInspector();
+        });
+      });
+
+      document.getElementById('reset-dims-btn').addEventListener('click', () => {
+        if (!state.linkedAccount) return;
+        const u = state.linkedAccount;
+        state.prospectiveDims = {
+          art: u.primaryArt,
+          ruleset: u.ruleset || ART_CONFIG[u.primaryArt].rulesets[0],
+          belt: u.belt,
+          ageDivision: u.ageDivision,
+          gender: u.gender,
+          weightClass: u.weightClass
+        };
+        syncProspectiveDropdowns();
+        state.selectedOpponentId = null;
+        stopVideoLoop();
+        renderBracketAndBreakdown();
+        renderInspector();
+      });
+
+      // Video controls
+      document.getElementById('video-play-btn').addEventListener('click', toggleVideoPlay);
+      document.getElementById('video-reset-btn').addEventListener('click', () => {
+        stopVideoLoop();
+        state.videoAnim.progress = 0;
+        document.getElementById('video-scrubber').value = 0;
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        if (opp) drawVideoFrame(opp);
+      });
+      document.getElementById('video-scrubber').addEventListener('input', e => {
+        stopVideoLoop();
+        state.videoAnim.progress = Number(e.target.value);
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        if (opp) drawVideoFrame(opp);
+      });
+
+      document.getElementById('custom-video-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        if (!opp) return;
+        const url = document.getElementById('custom-video-url').value.trim();
+        if (!extractYouTubeEmbedUrl(url)) {
+          showStatus('Please enter a valid YouTube watch or youtu.be URL.');
+          return;
+        }
+        state.customVideoByOpponent[opp.id] = url;
+        renderVideoWindow(opp);
+        showStatus(`Attached external YouTube footage for ${opp.name}.`);
+      });
+
+      document.getElementById('clear-custom-video-btn').addEventListener('click', () => {
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        if (!opp) return;
+        delete state.customVideoByOpponent[opp.id];
+        renderVideoWindow(opp);
+      });
+
+      // Redraw canvas on resize
+      window.addEventListener('resize', () => {
+        const opp = state.activeCompetitors.find(c => c.id === state.selectedOpponentId);
+        if (opp && opp.videoClip && !state.customVideoByOpponent[opp.id]) {
+          drawVideoFrame(opp);
+        }
+      });
+
+      // Start on OSS JSON input screen
+    })();
+  </script>
+</body>
+</html>

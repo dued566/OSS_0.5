@@ -1,0 +1,75 @@
+{
+  "profile": {
+    "id": "athlete-1",
+    "name": "Athlete Name",
+    "academy": "Academy Name",
+    "primaryArt": "Jiu-Jitsu",
+    "ruleset": "Gi (IBJJF)",
+    "belt": "Blue",
+    "ageDivision": "Adult",
+    "gender": "Male",
+    "weightClass": "-168 lbs (Middle)",
+    "wins": 0,
+    "losses": 0
+  },
+  "registeredEvents": [
+    {
+      "id": "event-1",
+      "title": "Tournament Name",
+      "date": "2027-02-15",
+      "location": "City, State",
+      "martialArt": "Jiu-Jitsu",
+      "ruleset": "Gi (IBJJF)",
+      "status": "Registered",
+      "registeredDivision": {
+        "belt": "Blue",
+        "ageDivision": "Adult",
+        "gender": "Male",
+        "weightClass": "-168 lbs (Middle)"
+      },
+      "competitorIds": [
+        "opp-1",
+        "opp-2"
+      ]
+    }
+  ],
+  "upcomingEvents": [],
+  "competitors": [
+    {
+      "id": "opp-1",
+      "name": "Opponent One",
+      "academy": "Academy A",
+      "martialArt": "Jiu-Jitsu",
+      "belt": "Blue",
+      "ageDivision": "Adult",
+      "gender": "Male",
+      "weightClass": "-168 lbs (Middle)",
+      "wins": 5,
+      "losses": 2,
+      "winMethod": "Submission",
+      "styleTag": "Pressure Passing",
+      "isPublic": true,
+      "pastEvents": [],
+      "feats": [],
+      "videoUrl": ""
+    },
+    {
+      "id": "opp-2",
+      "name": "Opponent Two",
+      "academy": "Academy B",
+      "martialArt": "Jiu-Jitsu",
+      "belt": "Blue",
+      "ageDivision": "Adult",
+      "gender": "Male",
+      "weightClass": "-168 lbs (Middle)",
+      "wins": 3,
+      "losses": 3,
+      "winMethod": "Points",
+      "styleTag": "Guard Puller",
+      "isPublic": false,
+      "pastEvents": [],
+      "feats": [],
+      "videoUrl": ""
+    }
+  ]
+}
